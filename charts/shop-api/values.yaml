@@ -9,6 +9,12 @@ service:
   port: 80
   nodePort: null
 
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 50
+
 faults:
   errorRate: 0
   latencyMs: 0
