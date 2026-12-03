@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shop-api
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/sinex-cloud/eks-gitops-platform-config.git
+    targetRevision: main
+    path: charts/shop-api
+    helm:
+      valueFiles:
+        - ../../envs/local/shop-api/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shop-api
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
