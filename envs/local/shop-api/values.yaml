@@ -12,6 +12,3 @@ autoscaling:
 
 monitoring:
   enabled: true
-
-faults:
-  errorRate: 0.5
