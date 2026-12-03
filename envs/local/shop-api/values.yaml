@@ -1,5 +1,5 @@
 image:
-  repository: shop-api
+  repository: ghcr.io/sinex-cloud/shop-api
   tag: "0.1.0"
 
 service:
