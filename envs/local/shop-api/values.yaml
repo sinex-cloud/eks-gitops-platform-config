@@ -7,6 +7,7 @@ service:
   nodePort: 30080
 
 autoscaling:
+  minReplicas: 5
   enabled: true
 
 monitoring:

@@ -9,6 +9,8 @@ spec:
   selector:
     matchLabels:
       {{- include "shop-api.selectorLabels" . | nindent 6 }}
+  podTargetLabels:
+    - rollouts-pod-template-hash
   podMetricsEndpoints:
     - port: http
       path: /metrics

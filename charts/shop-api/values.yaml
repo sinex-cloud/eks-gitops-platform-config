@@ -34,3 +34,7 @@ slo:
   latencySeconds: 0.3
   errorBudget: 0.01
   fastBurnRate: 14.4
+
+canaryGate:
+  prometheusAddress: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+  maxErrorRatio: 0.02

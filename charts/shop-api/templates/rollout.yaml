@@ -1,5 +1,5 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: {{ .Release.Name }}
   labels:
@@ -11,6 +11,22 @@ spec:
   selector:
     matchLabels:
       {{- include "shop-api.selectorLabels" . | nindent 6 }}
+  strategy:
+    canary:
+      {{- if .Values.monitoring.enabled }}
+      analysis:
+        templates:
+          - templateName: {{ .Release.Name }}-canary-gate
+        args:
+          - name: canary-hash
+            valueFrom:
+              podTemplateHashValue: Latest
+      {{- end }}
+      steps:
+        - setWeight: 20
+        - pause: {duration: 60s}
+        - setWeight: 50
+        - pause: {duration: 60s}
   template:
     metadata:
       labels:

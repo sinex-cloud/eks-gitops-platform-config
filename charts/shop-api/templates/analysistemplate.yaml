@@ -1,0 +1,38 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: {{ .Release.Name }}-canary-gate
+  labels:
+    {{- include "shop-api.labels" . | nindent 4 }}
+spec:
+  args:
+    - name: canary-hash
+  metrics:
+    - name: error-rate
+      interval: 30s
+      initialDelay: 60s
+      failureLimit: 1
+      successCondition: result[0] < {{ .Values.canaryGate.maxErrorRatio }}
+      provider:
+        prometheus:
+          address: {{ .Values.canaryGate.prometheusAddress }}
+          query: |
+            (
+              sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}",handler="/",status="5xx",rollouts_pod_template_hash="{{ `{{args.canary-hash}}` }}"}[1m]))
+              /
+              sum(rate(http_requests_total{namespace="{{ .Release.Namespace }}",handler="/",rollouts_pod_template_hash="{{ `{{args.canary-hash}}` }}"}[1m]))
+            ) or vector(0)
+    - name: p95-latency
+      interval: 30s
+      initialDelay: 60s
+      failureLimit: 1
+      successCondition: result[0] < {{ .Values.slo.latencySeconds }}
+      provider:
+        prometheus:
+          address: {{ .Values.canaryGate.prometheusAddress }}
+          query: |
+            (
+              histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace="{{ .Release.Namespace }}",handler="/",rollouts_pod_template_hash="{{ `{{args.canary-hash}}` }}"}[1m]))) > 0
+            ) or vector(0)
+{{- end }}
