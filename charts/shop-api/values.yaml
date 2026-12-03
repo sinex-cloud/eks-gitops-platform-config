@@ -25,3 +25,12 @@ resources:
     memory: 64Mi
   limits:
     memory: 128Mi
+
+monitoring:
+  enabled: false
+
+slo:
+  # Must match a bucket boundary in LATENCY_BUCKETS (app/main.py).
+  latencySeconds: 0.3
+  errorBudget: 0.01
+  fastBurnRate: 14.4

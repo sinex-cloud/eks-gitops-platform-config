@@ -1,0 +1,36 @@
+{{- if .Values.monitoring.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}-slo
+  labels:
+    {{- include "shop-api.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: shop-api.slo
+      rules:
+        - record: shop_api:slo_error_ratio:rate5m
+          expr: |
+            1 - (
+              sum(rate(http_request_duration_seconds_bucket{namespace="{{ .Release.Namespace }}",handler="/",le="{{ .Values.slo.latencySeconds }}",status!="5xx"}[5m]))
+              /
+              sum(rate(http_request_duration_seconds_count{namespace="{{ .Release.Namespace }}",handler="/"}[5m]))
+            )
+        - record: shop_api:slo_error_ratio:rate1h
+          expr: |
+            1 - (
+              sum(rate(http_request_duration_seconds_bucket{namespace="{{ .Release.Namespace }}",handler="/",le="{{ .Values.slo.latencySeconds }}",status!="5xx"}[1h]))
+              /
+              sum(rate(http_request_duration_seconds_count{namespace="{{ .Release.Namespace }}",handler="/"}[1h]))
+            )
+        - alert: ShopApiErrorBudgetFastBurn
+          expr: |
+            shop_api:slo_error_ratio:rate1h > ({{ .Values.slo.fastBurnRate }} * {{ .Values.slo.errorBudget }})
+            and
+            shop_api:slo_error_ratio:rate5m > ({{ .Values.slo.fastBurnRate }} * {{ .Values.slo.errorBudget }})
+          for: 2m
+          labels:
+            severity: page
+          annotations:
+            summary: shop-api is using its error budget 14.4 times faster than allowed
+{{- end }}

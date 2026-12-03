@@ -8,3 +8,6 @@ service:
 
 autoscaling:
   enabled: true
+
+monitoring:
+  enabled: true
