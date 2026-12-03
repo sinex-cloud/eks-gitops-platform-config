@@ -1,0 +1,11 @@
+# Minimal Argo CD for the local kind cluster: no SSO, no notifications.
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+
+configs:
+  params:
+    # Plain HTTP so the port-forward works. Local only.
+    server.insecure: true
