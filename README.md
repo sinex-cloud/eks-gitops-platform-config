@@ -13,5 +13,19 @@ This is the second of two repositories:
 |---|---|
 | `charts/<app>/` | Helm chart for one application |
 | `envs/<env>/<app>/values.yaml` | Settings for one application in one environment |
+| `apps/<env>/<app>.yaml` | Argo CD Application: what Argo CD deploys, from where, and into which namespace |
+| `bootstrap/<env>/root.yaml` | Root Application. Applied once by hand, it creates every Application in `apps/<env>/` |
 
 Environments: `local` (kind) and `eks` (Amazon EKS).
+
+## Bootstrap a cluster
+
+Requires a running cluster, `kubectl` and `helm`.
+
+```bash
+helm repo add argo https://argoproj.github.io/argo-helm
+helm upgrade --install argocd argo/argo-cd --namespace argocd --create-namespace --version 10.20.4 --values envs/local/argocd/values.yaml --wait
+kubectl apply --filename bootstrap/local/root.yaml
+```
+
+Argo CD then deploys everything in `apps/local/`.
