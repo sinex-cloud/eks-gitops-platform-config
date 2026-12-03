@@ -17,3 +17,8 @@ prometheus:
     podMonitorSelectorNilUsesHelmValues: false
     serviceMonitorSelectorNilUsesHelmValues: false
     ruleSelectorNilUsesHelmValues: false
+
+grafana:
+  admin:
+    # Created by hand at bootstrap. A generated password changes on every Argo CD render and replaces the pod.
+    existingSecret: grafana-admin

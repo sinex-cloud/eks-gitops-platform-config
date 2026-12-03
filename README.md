@@ -25,6 +25,8 @@ Requires a running cluster, `kubectl` and `helm`.
 ```bash
 helm repo add argo https://argoproj.github.io/argo-helm
 helm upgrade --install argocd argo/argo-cd --namespace argocd --create-namespace --version 10.20.4 --values envs/local/argocd/values.yaml --wait
+kubectl create namespace monitoring
+kubectl create secret generic grafana-admin --namespace monitoring --from-literal=admin-user=admin --from-literal=admin-password="$(openssl rand -base64 18)"
 kubectl apply --filename bootstrap/local/root.yaml
 ```
 
