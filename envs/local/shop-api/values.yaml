@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/sinex-cloud/shop-api
-  tag: "ba0ec1d"
+  tag: "6705369"
 
 service:
   type: NodePort
