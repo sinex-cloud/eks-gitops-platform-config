@@ -38,3 +38,8 @@ slo:
 canaryGate:
   prometheusAddress: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
   maxErrorRatio: 0.02
+
+ingress:
+  # When enabled: stable and canary Services, an ALB Ingress and ALB traffic routing in the Rollout.
+  enabled: false
+  className: alb

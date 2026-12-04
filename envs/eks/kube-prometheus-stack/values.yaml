@@ -1,0 +1,24 @@
+# Small stack: EKS hides the control plane, so no scraping of etcd, scheduler or controller manager; no node metrics.
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+nodeExporter:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 24h
+    # Discover PodMonitors and rules in every namespace, not only those labelled with this release.
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+
+grafana:
+  admin:
+    # Created by hand at bootstrap. A generated password changes on every Argo CD render and replaces the pod.
+    existingSecret: grafana-admin

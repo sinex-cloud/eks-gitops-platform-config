@@ -1,0 +1,13 @@
+image:
+  repository: ghcr.io/sinex-cloud/shop-api
+  tag: "6705369"
+
+ingress:
+  enabled: true
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+
+monitoring:
+  enabled: true

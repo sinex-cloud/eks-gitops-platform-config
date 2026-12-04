@@ -1,0 +1,2 @@
+# EKS kubelets present valid certificates, so no --kubelet-insecure-tls flag.
+replicas: 1

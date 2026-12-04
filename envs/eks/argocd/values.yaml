@@ -1,0 +1,11 @@
+# Minimal Argo CD for EKS: no SSO, no notifications.
+dex:
+  enabled: false
+
+notifications:
+  enabled: false
+
+configs:
+  params:
+    # Plain HTTP behind kubectl port-forward. The UI is never exposed to the internet.
+    server.insecure: true

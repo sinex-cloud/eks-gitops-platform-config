@@ -22,6 +22,14 @@ spec:
             valueFrom:
               podTemplateHashValue: Latest
       {{- end }}
+      {{- if .Values.ingress.enabled }}
+      stableService: {{ .Release.Name }}-stable
+      canaryService: {{ .Release.Name }}-canary
+      trafficRouting:
+        alb:
+          ingress: {{ .Release.Name }}
+          servicePort: {{ .Values.service.port }}
+      {{- end }}
       steps:
         - setWeight: 20
         - pause: {duration: 60s}
