@@ -2,7 +2,7 @@ clusterName: gitops-eks
 region: eu-north-1
 # Nodes block the metadata service for pods (hop limit 1), so the controller cannot detect the VPC itself.
 # This ID changes every time Terraform recreates the VPC: copy it from `terraform output vpc_id`.
-vpcId: vpc-0eb77eef3a494f025
+vpcId: vpc-029e52519e8f319e3
 replicaCount: 1
 serviceAccount:
   name: aws-load-balancer-controller
