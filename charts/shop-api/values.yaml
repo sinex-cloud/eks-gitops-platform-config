@@ -43,3 +43,7 @@ ingress:
   # When enabled: stable and canary Services, an ALB Ingress and ALB traffic routing in the Rollout.
   enabled: false
   className: alb
+
+topologySpread:
+  # Keep replicas on different nodes, so losing one node never takes out every pod.
+  enabled: false

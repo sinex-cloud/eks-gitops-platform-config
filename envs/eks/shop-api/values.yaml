@@ -11,3 +11,6 @@ autoscaling:
 
 monitoring:
   enabled: true
+
+topologySpread:
+  enabled: true

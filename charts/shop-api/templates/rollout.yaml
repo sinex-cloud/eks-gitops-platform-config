@@ -40,6 +40,17 @@ spec:
       labels:
         {{- include "shop-api.labels" . | nindent 8 }}
     spec:
+      {{- if .Values.topologySpread.enabled }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              {{- include "shop-api.selectorLabels" . | nindent 14 }}
+          matchLabelKeys:
+            - rollouts-pod-template-hash
+      {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ required "image.tag is required" .Values.image.tag }}"
