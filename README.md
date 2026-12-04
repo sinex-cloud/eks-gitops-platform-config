@@ -31,3 +31,24 @@ kubectl apply --filename bootstrap/local/root.yaml
 ```
 
 Argo CD then deploys everything in `apps/local/`.
+
+## Bootstrap the EKS cluster
+
+Requires the cluster from `infra/` in the [platform repository](https://github.com/sinex-cloud/eks-gitops-platform), a kubectl context named `gitops-eks` (`aws eks update-kubeconfig --region eu-north-1 --name gitops-eks --alias gitops-eks`) and `helm`.
+
+1. Set `vpcId` in `envs/eks/aws-load-balancer-controller/values.yaml` to the output of `terraform output -raw vpc_id`, then commit and push. Terraform creates a new VPC on every rebuild, and the controller cannot read the ID from the node metadata.
+2. Install Argo CD and create the root application:
+
+```bash
+helm upgrade --install argocd argo/argo-cd --kube-context gitops-eks --namespace argocd --create-namespace --version 10.20.4 --values envs/eks/argocd/values.yaml --wait
+kubectl --context gitops-eks create namespace monitoring
+kubectl --context gitops-eks create secret generic grafana-admin --namespace monitoring --from-literal=admin-user=admin --from-literal=admin-password="$(openssl rand -base64 18)"
+kubectl --context gitops-eks apply --filename bootstrap/eks/root.yaml
+```
+
+Argo CD then deploys everything in `apps/eks/`, and the Application Load Balancer appears when `shop-api` syncs.
+
+Two things differ from the local environment:
+
+- CI updates the image tag in `envs/local` only. On EKS the tag in `envs/eks/shop-api/values.yaml` is changed by a commit to this repository.
+- If `shop-api` stays degraded with `x509` errors from the load balancer webhooks, the webhooks trust a different CA than the controller's certificate. Copy `ca.crt` from the Secret `aws-load-balancer-tls` into the `caBundle` of every webhook in `aws-load-balancer-webhook` (both the mutating and the validating configuration), then hard-refresh `shop-api`. This happened once on a fresh install and the cause is not known.
